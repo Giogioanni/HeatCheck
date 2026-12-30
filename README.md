@@ -17,7 +17,7 @@ HeatCheck is a basic thermostat written in C for the TI CC3220S-LAUNCHXL LaunchP
 
 * Structs and function pointers (the task scheduler)
 * Enums and state machines (buttons, sensor, and heat)
-* Interrupts and `volatile` variables (the buttons and timer)
+* Interrupts and callbacks (the buttons), and a `volatile` flag (the timer)
 * Bit shifting (turning the raw sensor bytes into a temperature)
 
 ## Code Structure
