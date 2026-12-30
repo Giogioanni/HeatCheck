@@ -31,7 +31,7 @@
  */
 
 /*
- *  ======== gpiointerrupt.c ======== Giogioanni Morales 12/14/2024 LAST REVISION SNHU CS350
+ *  ======== gpiointerrupt.c ======== Giogioanni Morales
  */
 #include <stddef.h>
 #include <stdint.h>
@@ -212,7 +212,7 @@ void initI2C(void)
     }
     else
     {
-        DISPLAY(snprintf(output, 64, "Temperature sensor not found, contact professor\n\r"));
+        DISPLAY(snprintf(output, 64, "Temperature sensor not found, check the board\n\r"));
     }
 }
 

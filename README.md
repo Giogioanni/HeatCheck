@@ -1,76 +1,38 @@
-# CC3220S-LAUNCHXL Thermostat Project
-      
-## Overview
+# CC3220S Thermostat
 
-This project implements a basic thermostat on the Texas Instruments CC3220S-LAUNCHXL LaunchPad using C++ and the Texas Instruments SimpleLink CC3220S SDK. It demonstrates GPIO control for an LED (simulating a heater), temperature sensing using an I2C temperature sensor (TMP11X, TMP116, or TMP006), and UART communication for reporting data. The thermostat allows users to adjust the temperature set-point via button inputs.
+A simple thermostat that runs on a TI CC3220S LaunchPad, written in C.
 
-## Features
+It reads the room temperature and compares it to the temperature you set. If the room is too cold, the heat turns on. There's no real heater, so an LED stands in for it.
 
-* **Temperature Sensing:** Reads ambient temperature from an I2C-based temperature sensor (TMP11X, TMP116, or TMP006).
-* **Set-Point Adjustment:** Allows increasing and decreasing the temperature set-point using GPIO button inputs.
-* **Heat Control (LED Simulation):** Controls an LED to simulate the activation/deactivation of a heater based on the ambient temperature and the set-point.
-* **UART Communication:** Reports temperature readings, set-point values, heating status, and elapsed time via UART.
-* **Task Scheduling:** Implements a simple task scheduler to manage the periodic execution of different functions.
-* **Interrupt-Driven Input:** Uses GPIO interrupts to handle button presses for set-point adjustment.
+## How it works
 
-## Code Structure
+- One button raises the set temperature and the other lowers it. It starts at 20°C and goes from 0 to 99.
+- LED on means the heat is on. LED off means the room is warm enough.
+- A timer runs a small task scheduler:
+  - every 200 ms: check the buttons
+  - every 500 ms: read the temperature
+  - every second: update the LED and send a status line
 
-* `src/gpiointerrupt.c`: Contains the main application logic, including:
-    * Initialization of UART, I2C, GPIO, and Timer peripherals.
-    * Task scheduling implementation.
-    * Functions for reading temperature, adjusting the set-point, and controlling the simulated heater (LED).
-    * GPIO interrupt handlers for button inputs.
-* `src/main_nortos.c`: Provides the entry point for the application and initializes the NoRTOS environment.
-* `ti_drivers_config.h`: Header file containing driver configurations for the target platform.
+The status line goes to your computer over serial (115200 baud) and looks like this:
 
-## Hardware Requirements
+```
+<22,24,1,0035>
+```
 
-* Texas Instruments CC3220S-LAUNCHXL LaunchPad.
-* I2C temperature sensor (TMP11X, TMP116, or TMP006).
-* LED.
-* Push buttons.
-* Wiring (breadboard, jumper wires) (if necessary for external components).
+That's the room temperature, the set temperature, heat on (1) or off (0), and seconds running.
 
-## Software Requirements
+## What's in here
 
-* Texas Instruments SimpleLink CC3220S SDK.
-* Compiler for CC3220S (e.g., TI Code Composer Studio or GCC).
+- `Temperature Sensor Project` - the thermostat. The code is in `gpiointerrupt.c`.
+- `GPIO InputOutput Project` - a smaller program that controls the LED from your keyboard. Type `O` to turn the LED on and `F` to turn it off. The code is in `uart2echo.c`.
 
-## Setup
+## Run it
 
-1.  **Hardware Setup:**
-    * Connect the I2C temperature sensor, LED, and push buttons to the appropriate GPIO pins on the CC3220S-LAUNCHXL LaunchPad. Refer to the project's hardware schematic (if available) or the code (`ti_drivers_config.h` or comments in `gpiointerrupt.c`) for pin assignments.
-2.  **Software Setup:**
-    * Install the TI SimpleLink CC3220S SDK.
-    * Install a compatible C++ compiler for the CC3220S.
-    * Import the project into your IDE (e.g., Code Composer Studio) or set up a build environment.
-3.  **Code Compilation:**
-    * Compile the C++ code using the CC3220S compiler.
-4.  **Code Upload:**
-    * Flash the compiled code onto the CC3220S-LAUNCHXL LaunchPad.
+You need a CC3220S-LAUNCHXL board with a TMP116, TMP11X or TMP006 temperature sensor, Code Composer Studio, and the SimpleLink CC32xx SDK.
 
-## Usage
+1. In Code Composer Studio, import TI's `gpiointerrupt` example for this board.
+2. Replace its `gpiointerrupt.c` and `gpiointerrupt.syscfg` with the ones here.
+3. Build it and flash it to the board.
+4. Open a serial terminal at 115200 baud to see the readings.
 
-1.  Power on the CC3220S-LAUNCHXL LaunchPad.
-2.  The program will start reading temperature data and controlling the LED.
-3.  Use the push buttons to:
-    * Increase the temperature set-point.
-    * Decrease the temperature set-point.
-4.  Observe the LED behavior:
-    * LED ON: Simulated heater is active (ambient temperature is below the set-point).
-    * LED OFF: Simulated heater is inactive (ambient temperature is at or above the set-point).
-5.  View the UART output to see temperature readings, set-point values, heating status, and elapsed time.
-
-## Important Notes
-
-* The `ti_drivers_config.h` file contains hardware-specific configurations. Ensure that the pin assignments in this file match your hardware setup.
-* The code includes a basic task scheduler to manage the periodic execution of temperature reading, set-point adjustment, and heat control logic.
-* The I2C temperature sensor address may vary. The code attempts to detect the sensor's address, but verify that it matches your hardware.
-* This project provides a basic thermostat implementation and can be extended with features such as:
-    * More sophisticated control algorithms (e.g., PID control).
-    * Displaying information on an LCD.
-    * Adding network connectivity (the CC3220S supports this).
-
-## Acknowledgments
-
-* Texas Instruments for the SimpleLink CC3220S SDK and CC3220S-LAUNCHXL LaunchPad.
+Both projects are built on TI's SDK examples.
