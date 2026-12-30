@@ -12,7 +12,7 @@
 #include "ti_drivers_config.h"
 
 /*
- *  ======== mainThread ======== WORK OF GIOGIOANNI MORALES CS350 MODULE 2 MILESTONE
+ *  ======== mainThread ======== Giogioanni Morales
  */
 void *mainThread(void *arg0)
 {

@@ -1,38 +1,65 @@
-# CC3220S Thermostat
+# HeatCheck: A Thermostat in C
 
-A simple thermostat that runs on a TI CC3220S LaunchPad, written in C.
+## Overview
 
-It reads the room temperature and compares it to the temperature you set. If the room is too cold, the heat turns on. There's no real heater, so an LED stands in for it.
+HeatCheck is a basic thermostat written in C for the TI CC3220S-LAUNCHXL LaunchPad. It reads the room temperature, compares it to the one you set, and turns the heat on or off. An LED stands in for the heater.
 
-## How it works
+## Features
 
-- One button raises the set temperature and the other lowers it. It starts at 20°C and goes from 0 to 99.
-- LED on means the heat is on. LED off means the room is warm enough.
-- A timer runs a small task scheduler:
-  - every 200 ms: check the buttons
-  - every 500 ms: read the temperature
-  - every second: update the LED and send a status line
+* **Temperature Sensing:** Reads the room temperature from an I2C sensor (TMP11X, TMP116, or TMP006).
+* **Set-Point Adjustment:** Two buttons raise or lower the set temperature, from 0 to 99°C.
+* **Heat Control (LED Simulation):** The LED turns on when the room is colder than the set temperature.
+* **UART Communication:** Sends the temperature, set-point, heat status, and elapsed time to your computer every second.
+* **Task Scheduling:** A simple scheduler checks the buttons every 200 ms, reads the temperature every 500 ms, and updates the heat every second.
+* **Interrupt-Driven Input:** Button presses are handled with GPIO interrupts.
 
-The status line goes to your computer over serial (115200 baud) and looks like this:
+## C Concepts Used
+
+* Structs and function pointers (the task scheduler)
+* Enums and state machines (buttons, sensor, and heat)
+* Interrupts and `volatile` variables (the buttons and timer)
+* Bit shifting (turning the raw sensor bytes into a temperature)
+
+## Code Structure
+
+* `Temperature Sensor Project/gpiointerrupt.c`: The thermostat. Has the setup, task scheduler, temperature reading, and heat control.
+* `Temperature Sensor Project/main_nortos.c`: Starts the program.
+* `GPIO InputOutput Project/uart2echo.c`: A smaller program that controls the LED from your keyboard. Type `O` for on and `F` for off.
+
+## Hardware Requirements
+
+* Texas Instruments CC3220S-LAUNCHXL LaunchPad
+* I2C temperature sensor (TMP11X, TMP116, or TMP006)
+
+## Software Requirements
+
+* Texas Instruments SimpleLink CC32xx SDK
+* TI Code Composer Studio
+
+## Setup
+
+1. In Code Composer Studio, import TI's `gpiointerrupt` example for this board.
+2. Replace its `gpiointerrupt.c` and `gpiointerrupt.syscfg` with the ones here.
+3. Build it and flash it to the LaunchPad.
+
+## Usage
+
+1. Open a serial terminal at 115200 baud.
+2. Use the buttons to raise or lower the set temperature. It starts at 20°C.
+3. Watch the LED and the readings, which look like this:
 
 ```
 <22,24,1,0035>
 ```
 
-That's the room temperature, the set temperature, heat on (1) or off (0), and seconds running.
+That's the room temperature, the set-point, heat on (1) or off (0), and seconds running.
 
-## What's in here
+## Possible Additions
 
-- `Temperature Sensor Project` - the thermostat. The code is in `gpiointerrupt.c`.
-- `GPIO InputOutput Project` - a smaller program that controls the LED from your keyboard. Type `O` to turn the LED on and `F` to turn it off. The code is in `uart2echo.c`.
+* PID control
+* An LCD display
+* Wi-Fi, which the CC3220S supports
 
-## Run it
+## Acknowledgments
 
-You need a CC3220S-LAUNCHXL board with a TMP116, TMP11X or TMP006 temperature sensor, Code Composer Studio, and the SimpleLink CC32xx SDK.
-
-1. In Code Composer Studio, import TI's `gpiointerrupt` example for this board.
-2. Replace its `gpiointerrupt.c` and `gpiointerrupt.syscfg` with the ones here.
-3. Build it and flash it to the board.
-4. Open a serial terminal at 115200 baud to see the readings.
-
-Both projects are built on TI's SDK examples.
+* Texas Instruments for the SimpleLink SDK and the example code this is built on.
